@@ -50,3 +50,22 @@ button{font:inherit;color:inherit;border:0}
 .overlay{position:absolute;inset:0;background:#10224acc;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:900;font-size:18px;text-align:center;padding:20px}
 .spin{width:46px;height:46px;border-radius:50%;border:6px solid #ffffff55;border-top-color:var(--sun);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---- mode gerak: potret + layar penuh, seluruh layar menelan sentuhan agar tidak ada klik tak sengaja ---- */
+.motionPane{display:none}
+body.motion-mode .zone,body.motion-mode #btnMotion,body.motion-mode .rotate{display:none!important}
+body.motion-mode .motionPane{display:flex;position:absolute;inset:58px 0 0;flex-direction:column;align-items:center;justify-content:space-between;padding:4vh 20px calc(18px + env(safe-area-inset-bottom));touch-action:none}
+.mpBig{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;pointer-events:none}
+.mpIcon{font-size:min(30vw,130px);line-height:1;filter:drop-shadow(0 6px 0 #0003)}
+.mpIcon.hit{animation:hit .35s}
+@keyframes hit{0%{transform:rotate(0) scale(1)}35%{transform:rotate(-28deg) scale(1.18)}100%{transform:rotate(0) scale(1)}}
+.mpTitle{font-weight:900;font-size:clamp(28px,9vw,44px);color:var(--sun);text-shadow:0 3px 0 var(--ink)}
+.mpSub{font-weight:700;opacity:.9;font-size:15px;line-height:1.4}
+.mpMeter{width:min(78vw,340px);height:18px;border-radius:99px;background:#0003;overflow:hidden;margin-top:12px;box-shadow:inset 0 2px 4px #0004}
+#mpBar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fff6c2,var(--sun),#ff8a3d);transition:width .12s}
+.mpLast{font-weight:800;font-size:14px;opacity:.85;min-height:20px}
+.exitMotion{position:relative;overflow:hidden;width:min(86vw,360px);padding:14px 18px;border-radius:99px;background:#0003;font-weight:800;font-size:13px;opacity:.85;touch-action:none}
+.exitMotion i{position:absolute;inset:0;width:0;background:#ffffff40;transition:none}
+.exitMotion.holding i{width:100%;transition:width 1s linear}
+.exitMotion span{position:relative}
+body.motion-mode .swingFlash{top:30%}

@@ -74,12 +74,27 @@ export function makeShuttle() {
   const g = new THREE.Group();
   const pts = [];
   for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push(new THREE.Vector2(0.026 + t * 0.085, -0.02 - t * 0.2)); }
-  const skirt = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide, emissive: 0x555555 }));
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), plastic(COLORS.melon));
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.111, 0.007, 6, 18), std(0xffffff)); rim.rotation.x = Math.PI / 2; rim.position.y = -0.22;
+  // bulu: garis-garis gelap agar kontras dengan dinding & lapangan yang terang
+  const featherTex = canvasTex(128, 16, (x, w, h) => {
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#3a4f86'; for (let i = 0; i < 16; i++) x.fillRect(i * 8, 0, 1.6, h);
+    x.fillStyle = '#ff8a3d'; x.fillRect(0, h * 0.35, w, 2); // pita benang
+  });
+  const skirt = new THREE.Mesh(new THREE.LatheGeometry(pts, 16), new THREE.MeshStandardMaterial({ map: featherTex, color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide, emissive: 0x666666 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 10), new THREE.MeshStandardMaterial({ color: 0xff6a1f, roughness: 0.4, emissive: 0xff4a00, emissiveIntensity: 0.35 }));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.111, 0.01, 6, 20), std(0x1f2f5c, 0.5)); rim.rotation.x = Math.PI / 2; rim.position.y = -0.22;
   g.add(skirt, head, rim);
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  const wrap = new THREE.Group(); wrap.add(g); wrap.scale.setScalar(1.15);
+  const wrap = new THREE.Group(); wrap.add(g); wrap.scale.setScalar(1.5);
+  // halo lembut menghadap kamera: kok tetap terbaca dari jauh / di layar terbagi
+  const haloTex = canvasTex(64, 64, (x) => {
+    const gr = x.createRadialGradient(32, 32, 4, 32, 32, 31);
+    gr.addColorStop(0, 'rgba(255,226,120,0.85)'); gr.addColorStop(0.55, 'rgba(255,200,80,0.35)'); gr.addColorStop(0.8, 'rgba(255,140,40,0.18)'); gr.addColorStop(1, 'rgba(255,140,40,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  });
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, fog: false }));
+  halo.scale.setScalar(0.42); halo.position.y = -0.08; halo.renderOrder = -1;
+  wrap.add(halo);
   // g menunjuk ke sumbu +Y (kepala di atas, rok ke bawah); nanti diputar ke arah kecepatan, kepala di depan
   g.rotation.x = 0;
   wrap.userData.inner = g;

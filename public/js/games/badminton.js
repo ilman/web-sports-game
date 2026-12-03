@@ -20,37 +20,54 @@ function stepShuttle(pos, vel, dt) {
 /** simulasi lintasan: kembalikan {x,z,t,netY} saat menyentuh lantai */
 function simulate(pos0, vel0, maxT = 6) {
   const p = pos0.clone(), v = vel0.clone();
-  let t = 0, netY = null; const dt = 1 / 120;
+  let t = 0, netY = null, maxY = p.y; const dt = 1 / 120;
   while (t < maxT) {
     const pz = p.z;
     stepShuttle(p, v, dt); t += dt;
+    if (p.y > maxY) maxY = p.y;
     if ((pz > 0) !== (p.z > 0) && netY === null) netY = p.y;
-    if (p.y <= 0.03 && v.y < 0) return { x: p.x, z: p.z, t, netY };
+    if (p.y <= 0.03 && v.y < 0) return { x: p.x, z: p.z, t, netY, maxY };
   }
-  return { x: p.x, z: p.z, t, netY };
+  return { x: p.x, z: p.z, t, netY, maxY };
 }
 
-/** cari kecepatan awal agar kok mendarat di (tx,tz), melewati net */
+// Puncak lambungan maksimum: kamera (tinggi 3.1, menunduk ~15°) masih melihat kok sampai ±4.5 m
+const MAX_APEX = 4.3;
+
+/** kecepatan awal pada sudut tertentu agar kok mendarat sejauh dist */
+function shotAt(from, ux, uz, dist, ang) {
+  const a = THREE.MathUtils.degToRad(ang);
+  let lo = 4, hi = 80, best = null;
+  for (let i = 0; i < 18; i++) {
+    const s = (lo + hi) / 2;
+    const v = new THREE.Vector3(ux * Math.cos(a) * s, Math.sin(a) * s, uz * Math.cos(a) * s);
+    const r = simulate(from, v);
+    best = { v, r };
+    if (Math.hypot(r.x - from.x, r.z - from.z) < dist) lo = s; else hi = s;
+  }
+  return best;
+}
+
+/** cari kecepatan awal agar kok mendarat di (tx,tz), melewati net, tanpa melambung keluar layar */
 function solveShot(from, tx, tz, angle0, minNet = netH + 0.28) {
   const dx = tx - from.x, dz = tz - from.z, dist = Math.hypot(dx, dz) || 0.001;
   const ux = dx / dist, uz = dz / dist;
-  let ang = angle0;
-  for (let tries = 0; tries < 10; tries++) {
-    const a = THREE.MathUtils.degToRad(ang);
-    let lo = 4, hi = 80, best = null;
-    for (let i = 0; i < 18; i++) {
-      const s = (lo + hi) / 2;
-      const v = new THREE.Vector3(ux * Math.cos(a) * s, Math.sin(a) * s, uz * Math.cos(a) * s);
-      const r = simulate(from, v);
-      const d = Math.hypot(r.x - from.x, r.z - from.z);
-      best = { v, r };
-      if (d < dist) lo = s; else hi = s;
-    }
-    if (best.r.netY === null || best.r.netY >= minNet) return best.v;
-    ang += 5;
-    if (ang > 78) break;
+  const netOk = (r) => r.netY === null || r.netY >= minNet;
+  // 1) turunkan sudut sampai puncaknya di bawah MAX_APEX (selama masih lewat net)
+  let found = null;
+  for (let ang = angle0; ang >= -12; ang -= 3) {
+    const b = shotAt(from, ux, uz, dist, ang);
+    if (!netOk(b.r)) break;
+    found = b;
+    if (b.r.maxY <= MAX_APEX) break;
   }
-  const a = THREE.MathUtils.degToRad(Math.min(ang, 78));
+  if (found) return found.v;
+  // 2) sudut awal tidak lewat net: naikkan sedikit demi sedikit
+  for (let ang = angle0 + 4; ang <= 78; ang += 4) {
+    const b = shotAt(from, ux, uz, dist, ang);
+    if (netOk(b.r)) return b.v;
+  }
+  const a = THREE.MathUtils.degToRad(78);
   return new THREE.Vector3(ux * Math.cos(a) * 20, Math.sin(a) * 20, uz * Math.cos(a) * 20);
 }
 
@@ -209,7 +226,7 @@ export class BadmintonGame {
     if (this.state === 'serve' || sh.state === 'held') {
       const sv = this.players[this.server - 1];
       if (!sv.athlete.busy || !sv.athlete.contacted) {
-        const held = sv.athlete.leftHandWorld(new THREE.Vector3()); held.y -= 0.2; // dijepit di ujung bulu, gabus menghadap bawah
+        const held = sv.athlete.leftHandWorld(new THREE.Vector3()); held.y -= 0.28; // dijepit di ujung bulu, gabus menghadap bawah
         if (sv.athlete.action && sv.athlete.action.kind === 'serve' && !sv.athlete.contacted) {
           const a = sv.athlete, d = a.action.def, w = clamp(a.actionT / (d.wind + d.snap), 0, 1);
           const head = a.headWorld(new THREE.Vector3());
@@ -370,7 +387,7 @@ export class BadmintonGame {
     const pz = sh.pos.z;
     stepShuttle(sh.pos, sh.vel, dt);
     this._trailT = (this._trailT || 0) - dt;
-    if (this._trailT <= 0 && sh.vel.length() > 7) { this._trailT = 0.025; this.ctx.fx.trail(sh.pos, sh.vel.length() > 20 ? 0xffc46b : 0xbfe0ff); }
+    if (this._trailT <= 0 && sh.vel.length() > 5) { this._trailT = 0.018; this.ctx.fx.trail(sh.pos, sh.vel.length() > 20 ? 0xff6a3d : 0xffb347, 0.42); }
     // jaring
     if ((pz > 0) !== (sh.pos.z > 0) && sh.pos.y < netH && Math.abs(sh.pos.x) < halfW + 0.2) {
       sh.pos.z = pz > 0 ? 0.06 : -0.06; sh.vel.z *= -0.12; sh.vel.x *= 0.3; sh.vel.y = Math.min(sh.vel.y, 0.5);

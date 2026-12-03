@@ -52,7 +52,8 @@
     }
   }
   function applyStatus(m) {
-    state.phase = m.phase;
+    state.phase = m.phase; state.sport = m.sport;
+    $('mpIcon').textContent = m.sport === 'football' ? '⚽' : '🏸';
     const sport = m.sport === 'football' ? 'Sepak bola' : 'Badminton';
     const msg = m.phase === 'play' ? `${sport} · pertandingan berjalan` : m.phase === 'result' ? 'Pertandingan selesai' : `${sport} · di lobi`;
     setState(`${msg} · ${state.dcOpen ? 'WebRTC' : 'relay'}`, true);
@@ -195,17 +196,60 @@
       setTimeout(() => { if (collect) { send({ t: 'ev', k: 'swingv', ...swingVec(collect.lat, collect.up, collect.fwd, collect.rot) }); collect = null; } }, 125);
       if (navigator.vibrate) navigator.vibrate(25);
       const fl = $('swingFlash'); fl.classList.remove('show'); void fl.offsetWidth; fl.classList.add('show');
+      swingFeedback(swingVec(lat, up, fwd, rot).p);
     } else if (!armed && score < 0.35) armed = true;
   }
   function motionUI(mode) {
     state.motion = mode; const b = $('btnMotion');
     b.className = 'motion ' + (mode === 'on' ? 'on' : mode === 'off' ? '' : 'off');
     b.textContent = mode === 'on' ? '✔ Mode gerak aktif — karakter mengejar sendiri, ayunkan tangan' : mode === 'denied' ? 'Izin sensor ditolak · pakai tombol' : mode === 'unavailable' ? 'Sensor tidak tersedia · pakai tombol' : '📳 Aktifkan sensor gerak';
-    if (mode !== 'off' && state.joined) send({ t: 'ev', k: 'motion', on: mode === 'on' });
+    if (state.joined) send({ t: 'ev', k: 'motion', on: mode === 'on' });
+    setMotionLayout(mode === 'on');
+    if ((mode === 'denied' || mode === 'unavailable') && document.fullscreenElement) { try { screen.orientation.lock('landscape').catch(() => {}); } catch {} }
+  }
+  // ---- tata letak mode gerak: potret + layar penuh, tanpa joystick/tombol
+  function swingFeedback(p) {
+    $('mpBar').style.width = Math.round(p * 100) + '%';
+    $('mpLast').textContent = p > 0.75 ? 'Ayunan kencang! 💥' : p > 0.45 ? 'Ayunan sedang' : 'Ayunan pelan';
+    const ic = $('mpIcon'); ic.classList.remove('hit'); void ic.offsetWidth; ic.classList.add('hit');
+  }
+  function goFullscreen(orient) {
+    const el = document.documentElement;
+    const lock = () => { try { screen.orientation.lock(orient).catch(() => {}); } catch {} };
+    if (document.fullscreenElement) { lock(); return; }
+    if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).then(lock).catch(() => {});
+    else if (el.webkitRequestFullscreen) { try { el.webkitRequestFullscreen(); } catch {} }
+  }
+  function setMotionLayout(on) {
+    const was = document.body.classList.contains('motion-mode');
+    document.body.classList.toggle('motion-mode', on);
+    if (on && !was) {
+      // input sentuh dinolkan: tidak ada joystick/tombol yang tertahan
+      Object.assign(state.in, { x: 0, y: 0, run: false, act: false }); state.dirty = true; flush(true);
+      history.pushState({ motion: 1 }, ''); // tombol kembali tidak langsung meninggalkan controller
+    }
+    if (!on && was) { try { screen.orientation.unlock(); } catch {} }
+  }
+  window.addEventListener('popstate', () => { if (document.body.classList.contains('motion-mode')) history.pushState({ motion: 1 }, ''); });
+  // keluar mode gerak: tahan tombol 1 detik
+  (() => {
+    const b = $('btnExitMotion'); let timer = null;
+    const cancel = () => { clearTimeout(timer); timer = null; b.classList.remove('holding'); };
+    b.addEventListener('pointerdown', (e) => {
+      b.setPointerCapture(e.pointerId); e.preventDefault(); b.classList.add('holding');
+      timer = setTimeout(() => { cancel(); stopMotion(); if (navigator.vibrate) navigator.vibrate([20, 40, 20]); }, 1000);
+    });
+    b.addEventListener('pointerup', cancel); b.addEventListener('pointercancel', cancel); b.addEventListener('lostpointercapture', cancel);
+  })();
+  function stopMotion() {
+    window.removeEventListener('devicemotion', onMotion); clearTimeout(motionTimer);
+    motionUI('off');
+    if (document.fullscreenElement) { try { screen.orientation.lock('landscape').catch(() => {}); } catch {} }
   }
   $('btnMotion').addEventListener('click', async () => {
     if (state.motion === 'on') return;
     if (!hasMotionApi()) { motionUI('unavailable'); return; }
+    goFullscreen('portrait'); // harus dipanggil langsung di dalam ketukan, sebelum await
     try {
       if (typeof DeviceMotionEvent.requestPermission === 'function') {
         const r = await DeviceMotionEvent.requestPermission();
@@ -222,6 +266,8 @@
   // layar penuh pada sentuhan pertama (bila didukung)
   window.addEventListener('pointerdown', () => {
     const el = document.documentElement;
+    // mode gerak: setiap ketukan memulihkan layar penuh potret bila sempat keluar
+    if (document.body.classList.contains('motion-mode')) { if (!document.fullscreenElement) goFullscreen('portrait'); return; }
     if (!document.fullscreenElement && el.requestFullscreen && !state.fsTried) { state.fsTried = true; el.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch {} }).catch(() => {}); }
   }, { once: false });
   $('rotate').addEventListener('click', () => { $('rotate').style.display = 'none'; });
