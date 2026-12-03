@@ -21,11 +21,6 @@ const S = { sport: 'badminton', mode: 'solo', phase: 'lobby', game: null, arenas
 // ------------------------------------------------------------------ util UI
 let toastT;
 function toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
-let bannerT;
-function banner(text, kind = 'info', ms = 1500) {
-  const b = $('banner'); b.className = ''; b.textContent = text; void b.offsetWidth; b.className = `show ${kind}`;
-  clearTimeout(bannerT); bannerT = setTimeout(() => { b.classList.add('hide'); }, ms);
-}
 const phoneCount = () => (net.joined[1] ? 1 : 0) + (net.joined[2] && S.mode === 'two' ? 1 : 0);
 function refreshKeysHelp() {
   const two = S.mode === 'two';
@@ -188,7 +183,7 @@ function startMatch() {
   S.fx = new Fx(arena.scene);
   const ctx = {
     scene: arena.scene, arena, athletes, hub, mode: S.mode, sfx, stage, fx: S.fx, level: S.level,
-    banner, onScore: hudScores, onEnd: showResult,
+    onScore: hudScores, onEnd: showResult,
     rumble: (slot, ms) => { if (net.joined[slot]) net.send(slot, { t: 'rumble', ms }); },
     hasPhone: (slot) => !!net.joined[slot],
     motionOn: (slot) => hub.motionOn(slot),

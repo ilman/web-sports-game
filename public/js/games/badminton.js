@@ -375,7 +375,6 @@ export class BadmintonGame {
     if ((pz > 0) !== (sh.pos.z > 0) && sh.pos.y < netH && Math.abs(sh.pos.x) < halfW + 0.2) {
       sh.pos.z = pz > 0 ? 0.06 : -0.06; sh.vel.z *= -0.12; sh.vel.x *= 0.3; sh.vel.y = Math.min(sh.vel.y, 0.5);
       this.ctx.sfx.bounce();
-      this.ctx.banner('Kena net!', 'warn', 900);
     }
     if (sh.pos.y <= 0.03 && sh.vel.y < 0) { sh.pos.y = 0.03; this._landed(); }
   }
@@ -411,7 +410,6 @@ export class BadmintonGame {
     this.players[loser - 1].athlete.setMood('sad');
     this.ctx.sfx.point();
     this.ctx.fx.confetti(new THREE.Vector3(this.players[winner - 1].pos.x, 1.6, this.players[winner - 1].pos.z), 50);
-    this.ctx.banner(`Poin P${winner}! (${reason})`, winner === 1 ? 'p1' : 'p2', 1900);
     if (this.score[winner - 1] >= WIN_SCORE) {
       this.finished = true;
       setTimeout(() => { if (this.finished) this.ctx.onEnd(winner); }, 1700);

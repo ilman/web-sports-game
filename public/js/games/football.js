@@ -74,7 +74,6 @@ export class FootballGame {
     this.state = 'kickoff'; this.stateT = 0;
     this.ctx.stage.snapCameras(this.players);
     this.ctx.sfx.whistle();
-    if (announce) this.ctx.banner('Kick-off!', 'info', 1400);
   }
 
   _readInputs(dt) {
@@ -267,7 +266,6 @@ export class FootballGame {
     this.players[other - 1].athlete.setMood('sad');
     this.ctx.sfx.goal();
     this.ctx.fx.confetti(new THREE.Vector3(this.ball.pos.x, 1.5, this.ball.pos.z + (scorer === 1 ? 1 : -1) * -0.5), 90);
-    this.ctx.banner(`GOOOL! P${scorer}`, scorer === 1 ? 'p1' : 'p2', 2200);
     this.ctx.stage.shake[1] = this.ctx.stage.shake[2] = 0.6;
     if (this.score[scorer - 1] >= WIN_SCORE) {
       this.finished = true;

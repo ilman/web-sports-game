@@ -236,9 +236,6 @@ export function buildBadmintonArena() {
     ln(-halfW, -1.98, halfW, -1.98); ln(-halfW, 1.98, halfW, 1.98);
     ln(0, -halfL, 0, -1.98); ln(0, 1.98, 0, halfL);
     ln(-halfW, -halfL + 0.76, halfW, -halfL + 0.76); ln(-halfW, halfL - 0.76, halfW, halfL - 0.76);
-    // logo klub di tengah tiap sisi
-    g.save(); g.fillStyle = 'rgba(255,226,130,0.95)'; g.font = '900 54px system-ui,sans-serif'; g.textAlign = 'center';
-    g.restore();
   });
   tex.anisotropy = 8;
   const court = new THREE.Mesh(new THREE.PlaneGeometry(cw / pxm, ch / pxm).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
@@ -307,7 +304,6 @@ export function buildFootballArena() {
       g.strokeRect(sx(-5.5), s > 0 ? sz(halfL - 5.5) : sz(-halfL), 11 * pxm, 5.5 * pxm);
       g.strokeRect(sx(-goalW / 2 - 1), s > 0 ? sz(halfL - 2.2) : sz(-halfL), (goalW + 2) * pxm, 2.2 * pxm);
     }
-    g.save(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.font = '900 78px system-ui,sans-serif'; g.textAlign = 'center';
   });
   tex.anisotropy = 8;
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(W / pxm, H / pxm).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
