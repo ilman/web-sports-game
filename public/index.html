@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Motion Games — Badminton &amp; Sepak Bola</title>
+<link rel="stylesheet" href="/css/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+</head>
+<body class="is-lobby">
+<canvas id="gl"></canvas>
+
+<!-- HUD pertandingan -->
+<div id="hud" hidden>
+  <div id="divider"></div>
+  <div id="hint1" class="hint"></div>
+  <div id="hint2" class="hint"></div>
+  <div id="banner"></div>
+  <div id="hudbtns"><button id="btnPause" title="Jeda (Esc)">❚❚</button></div>
+</div>
+
+<!-- Lobi -->
+<main id="lobby" class="screen">
+  <div class="panel">
+    <div class="logo"><span class="m">MOTION</span><span class="c">GAMES</span></div>
+    <p class="tagline">Klub olahraga taman kota — mainkan dengan HP sebagai controller</p>
+
+    <h3>1 · Pilih olahraga</h3>
+    <div class="cards" id="sportCards">
+      <button class="card selected" data-sport="badminton">
+        <span class="ico">🏸</span><b>Badminton</b><small>Servis, reli, smash. Pukul kok sebelum jatuh!</small>
+      </button>
+      <button class="card" data-sport="football">
+        <span class="ico">⚽</span><b>Sepak Bola</b><small>Giring, rebut, tendang. 5 gol menang.</small>
+      </button>
+    </div>
+
+    <h3>2 · Pilih mode</h3>
+    <div class="seg" id="modeSeg">
+      <button class="selected" data-mode="solo">Solo vs CPU</button>
+      <button data-mode="two">2 Pemain · layar terbagi</button>
+    </div>
+
+    <div id="levelWrap">
+      <h3>Tingkat CPU</h3>
+      <div class="seg three" id="levelSeg">
+        <button data-level="0">Mudah</button>
+        <button class="selected" data-level="1">Normal</button>
+        <button data-level="2">Sulit</button>
+      </div>
+    </div>
+
+    <h3>3 · Kontrol</h3>
+    <div class="row">
+      <button class="btn ghost" id="btnPair">📱 Hubungkan HP <span class="pill" id="pairPill">0/1</span></button>
+      <div class="keys" id="keysHelp"></div>
+    </div>
+
+    <div class="row end">
+      <button class="btn primary big" id="btnStart">MULAI MAIN ▶</button>
+    </div>
+  </div>
+  <div class="foot">Tekan <kbd>F</kbd> layar penuh · <kbd>M</kbd> suara · <kbd>Esc</kbd> jeda</div>
+</main>
+
+<!-- Panel pemasangan HP -->
+<div id="pair" class="modal" hidden>
+  <div class="sheet">
+    <button class="x" id="pairClose" aria-label="Tutup">✕</button>
+    <h2>Hubungkan HP</h2>
+    <p class="sub">Satu jaringan Wi-Fi dengan layar ini. Scan kode QR dengan kamera HP, atau buka alamat di bawah lalu masukkan kode arena.</p>
+    <div class="roomline">Kode arena <b id="roomCode">----</b></div>
+    <div class="qrs" id="qrs"></div>
+    <p class="manual">Manual: buka <code id="manualUrl"></code> di HP → masukkan kode → pilih P1 / P2.</p>
+    <p class="note">Pertama kali HP akan menampilkan peringatan sertifikat (self-signed). Pilih "Lanjutkan / Lanjut ke situs" — itu diperlukan agar izin sensor gerak bisa aktif.</p>
+    <button class="btn primary" id="pairDone">Selesai</button>
+  </div>
+</div>
+
+<!-- Hasil pertandingan -->
+<div id="results" class="modal" hidden>
+  <div class="sheet result">
+    <div class="trophy">🏆</div>
+    <h2 id="resTitle">P1 menang!</h2>
+    <div class="finalscore"><b id="resS1">5</b><i>:</i><b id="resS2">0</b></div>
+    <div class="row center">
+      <button class="btn primary" id="btnAgain">Main lagi</button>
+      <button class="btn ghost" id="btnLobby">Kembali ke lobi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Jeda / HP terputus -->
+<div id="pause" class="modal" hidden>
+  <div class="sheet">
+    <h2 id="pauseTitle">Jeda</h2>
+    <p class="sub" id="pauseSub"></p>
+    <div id="pauseQr" class="qrs"></div>
+    <div class="row center" id="pauseBtns"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="loading"><div class="spin"></div><div id="loadMsg">Memuat atlet…</div></div>
+
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

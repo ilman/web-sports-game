@@ -1,0 +1,5 @@
+node_modules/
+.certs/
+*.blend1
+dist/
+.wrangler/

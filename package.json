@@ -1,0 +1,28 @@
+{
+  "name": "motion-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motion Games - game olahraga web 3D (badminton & sepak bola) dengan HP sebagai controller",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "selftest:relay": "node tools/relay-selftest.mjs",
+    "export:characters": "\"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe\" -b D:/Claude/blender/char/playground_trio_rigged.blend --python tools/export_chars.py",
+    "build:cf": "node scripts/build-cf.mjs",
+    "dev:cf": "npm run build:cf && wrangler dev",
+    "deploy": "npm run build:cf && wrangler deploy"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "selfsigned": "^2.4.1",
+    "three": "^0.170.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.158.0"
+  }
+}

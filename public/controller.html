@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#6b92ee">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Motion Games · Controller</title>
+<link rel="stylesheet" href="/css/controller.css">
+</head>
+<body class="slot0">
+
+<!-- Gabung manual -->
+<section id="join" class="join">
+  <div class="logo"><span>MOTION</span> <b>GAMES</b></div>
+  <p>Masukkan kode arena dari layar utama</p>
+  <input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD" inputmode="text">
+  <div class="slots">
+    <button data-slot="1" class="s1">Pemain 1<small>biru</small></button>
+    <button data-slot="2" class="s2">Pemain 2<small>merah</small></button>
+  </div>
+  <button id="joinAuto" class="auto">Pilih otomatis</button>
+  <div id="joinErr" class="err"></div>
+</section>
+
+<!-- Controller -->
+<section id="pad" class="pad" hidden>
+  <header>
+    <div class="who"><span id="whoTag">P1</span><span id="whoName">Pemain 1</span></div>
+    <div class="state" id="state">menyambung…</div>
+    <button id="btnMotion" class="motion">📳 Aktifkan sensor gerak</button>
+  </header>
+
+  <div class="zone left" id="stickZone">
+    <div class="ring" id="ring"><div class="knob" id="knob"></div></div>
+    <div class="hintL" id="hintL">Geser untuk bergerak<br><small>atas = maju sesuai pandangan kamera</small></div>
+  </div>
+
+  <div class="zone right">
+    <button id="btnRun" class="run"><span>LARI</span></button>
+    <button id="btnAct" class="act"><span>AKSI</span></button>
+    <div class="swingFlash" id="swingFlash">AYUNAN!</div>
+  </div>
+
+  <div class="rotate" id="rotate"><div>📱↻</div>Putar HP ke mode mendatar</div>
+  <div class="overlay" id="overlay" hidden><div class="spin"></div><div id="ovMsg">Menyambung ulang…</div></div>
+</section>
+<script src="/js/controller.js"></script>
+</body>
+</html>
